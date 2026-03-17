@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практикалық сабақ №9 — Құндылықтық ұстанымдар диагностикасы</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #faf8f3; --bg2: #f2efe6; --bg3: #e8e3d5;
+  --text: #1a1612; --text2: #4a4238; --text3: #7a6f62;
+  --accent: #2e5c8a; --accent2: #1a3a5c; --accent3: #4a8fc4;
+  --gold: #b8860b; --gold2: #d4a017; --green: #1a5c3a;
+  --border: #d4ccbc; --shadow: rgba(46,92,138,0.1);
+  --fw: 240px;
+  --fd: 'Playfair Display', Georgia, serif;
+  --fb: 'Source Serif 4', Georgia, serif;
+  --fm: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--fb); background: var(--bg); color: var(--text); font-size: 15.5px; line-height: 1.7; }
+
+.site-header {
+  background: var(--accent2); color: #fff; padding: 0 24px; height: 50px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.logo { font-family: var(--fd); font-size: 1.05rem; font-weight: 700; color: #fff; text-decoration: none; }
+.logo span { color: var(--gold2); }
+.hm { font-family: var(--fm); font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+
+.hero {
+  background: linear-gradient(135deg, var(--accent2), var(--accent) 65%, #3a7cbf);
+  color: #fff; padding: 52px 24px 44px; text-align: center; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M20 20h20v20H20zM0 0h20v20H0z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-tag {
+  display: inline-block; background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25); color: var(--gold2);
+  font-family: var(--fm); font-size: 0.7rem; padding: 3px 14px;
+  border-radius: 20px; margin-bottom: 16px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hero h1 {
+  font-family: var(--fd); font-size: clamp(1.4rem, 3.5vw, 2.3rem);
+  font-weight: 700; line-height: 1.25; margin-bottom: 12px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+.hero p { max-width: 580px; margin: 0 auto; color: rgba(255,255,255,0.75); font-size: 0.95rem; }
+
+.layout { display: flex; max-width: 1140px; margin: 0 auto; padding: 28px 16px; gap: 28px; align-items: flex-start; }
+
+.sidebar { width: var(--fw); flex-shrink: 0; position: sticky; top: 64px; max-height: calc(100vh - 76px); overflow-y: auto; }
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+.toc-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px var(--shadow); }
+.toc-hd { background: var(--accent); color: #fff; padding: 10px 14px; font-family: var(--fd); font-size: 0.88rem; font-weight: 600; }
+.toc-list { list-style: none; padding: 6px 0; }
+.toc-list li a {
+  display: block; padding: 5px 14px; color: var(--text2); text-decoration: none;
+  font-size: 0.81rem; line-height: 1.4; transition: background 0.15s, color 0.15s;
+  border-left: 3px solid transparent;
+}
+.toc-list li a:hover { background: var(--bg2); color: var(--accent); border-left-color: var(--accent); }
+.toc-n { display: inline-block; min-width: 22px; color: var(--accent3); font-family: var(--fm); font-size: 0.73rem; }
+
+.main { flex: 1; min-width: 0; }
+
+.sec {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 28px 34px; margin-bottom: 22px;
+  box-shadow: 0 2px 14px var(--shadow); scroll-margin-top: 68px;
+}
+.sec-label { font-family: var(--fm); font-size: 0.68rem; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.sec h2 { font-family: var(--fd); font-size: 1.5rem; color: var(--accent2); border-bottom: 2px solid var(--bg3); padding-bottom: 10px; margin-bottom: 18px; }
+.sec h3 { font-family: var(--fd); font-size: 1.05rem; color: var(--text); margin: 20px 0 10px; padding-left: 10px; border-left: 4px solid var(--accent); }
+.sec p { margin-bottom: 11px; color: var(--text2); }
+.sec ul, .sec ol { padding-left: 20px; margin-bottom: 11px; }
+.sec li { margin-bottom: 5px; color: var(--text2); }
+
+.callout { border-radius: 7px; padding: 12px 16px; margin: 14px 0; font-size: 0.89rem; border-left: 5px solid; display: flex; gap: 10px; }
+.callout-icon { font-size: 1.05rem; flex-shrink: 0; }
+.callout.info { background: #eef5fb; border-color: var(--accent3); color: #1a3a5c; }
+.callout.note { background: #fefce8; border-color: var(--gold); color: #4a3800; }
+.callout.ok   { background: #edfbf3; border-color: var(--green); color: #0f3a22; }
+.callout strong { display: block; margin-bottom: 2px; }
+
+.tw { overflow-x: auto; margin: 14px 0; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 0.865rem; }
+thead tr { background: var(--accent2); color: #fff; }
+thead th { padding: 10px 13px; text-align: left; font-family: var(--fd); font-weight: 600; font-size: 0.84rem; }
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg); }
+tbody tr:hover { background: #eef5fb; }
+tbody td { padding: 9px 13px; color: var(--text2); vertical-align: top; }
+tbody td:first-child { font-weight: 500; color: var(--text); }
+.bx { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; }
+.bx-b { background: #dbeafe; color: var(--accent2); }
+.bx-g { background: #d1fae5; color: var(--green); }
+.bx-y { background: #fef3c7; color: #7c5c00; }
+
+.cg { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 18px; margin: 18px 0; }
+.cc { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.cc h4 { font-family: var(--fd); font-size: 0.85rem; color: var(--accent2); margin-bottom: 10px; text-align: center; }
+.cc canvas { max-height: 190px; }
+
+.steps { margin: 14px 0; }
+.step { display: flex; gap: 13px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
+.step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.sn { width: 34px; height: 34px; background: var(--accent); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--fd); font-size: 1rem; font-weight: 700; flex-shrink: 0; }
+.step-b h4 { margin-top: 4px; color: var(--accent2); font-size: 0.93rem; margin-bottom: 3px; }
+.step-b p { margin: 0; font-size: 0.87rem; color: var(--text2); }
+
+.qb { background: #f0f7ff; border: 1px solid #c8dff5; border-radius: 7px; padding: 10px 14px; margin: 7px 0; font-size: 0.87rem; }
+.qb .qn { font-family: var(--fm); font-size: 0.67rem; color: var(--accent3); margin-bottom: 2px; }
+
+.src-list { list-style: none; }
+.src-list li { padding: 7px 0; border-bottom: 1px solid var(--bg3); font-size: 0.85rem; display: flex; gap: 10px; }
+.src-list li:last-child { border-bottom: none; }
+.sn2 { font-family: var(--fm); font-size: 0.7rem; color: var(--accent3); min-width: 22px; margin-top: 2px; }
+.src-list a { color: var(--accent); text-decoration: none; }
+.src-list a:hover { text-decoration: underline; }
+
+footer { background: var(--accent2); color: rgba(255,255,255,0.6); text-align: center; padding: 22px; font-size: 0.8rem; line-height: 1.8; }
+
+@media (max-width: 860px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; position: static; max-height: none; }
+  .sec { padding: 20px 16px; }
+}
+@media (max-width: 540px) {
+  .hero { padding: 34px 14px 30px; }
+  .hm { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="#" class="logo">Edu<span>Portal</span></a>
+  <span class="hm">Практикалық сабақ №9 · Педагогикалық психология</span>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">Практикалық сабақ № 9</div>
+  <h1>Оқушылардың құндылықтық ұстанымдар диагностикасы.<br>Мінез-құлықтың жетекші мотивтерін анықтау</h1>
+  <p>Педагогикалық психология · Бакалавриат деңгейі</p>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav class="toc-box">
+      <div class="toc-hd">📋 Мазмұны</div>
+      <ul class="toc-list">
+        <li><a href="#s1"><span class="toc-n">1.</span>Кіріспе</a></li>
+        <li><a href="#s2"><span class="toc-n">2.</span>Теория</a></li>
+        <li><a href="#s3"><span class="toc-n">3.</span>Құндылықтар</a></li>
+        <li><a href="#s4"><span class="toc-n">4.</span>Мотивтер</a></li>
+        <li><a href="#s5"><span class="toc-n">5.</span>Диагностика әдістері</a></li>
+        <li><a href="#s6"><span class="toc-n">6.</span>Сауалнама</a></li>
+        <li><a href="#s7"><span class="toc-n">7.</span>Практика</a></li>
+        <li><a href="#s8"><span class="toc-n">8.</span>Нәтижелер талдауы</a></li>
+        <li><a href="#s9"><span class="toc-n">9.</span>Қорытынды</a></li>
+        <li><a href="#src"><span class="toc-n">—</span>Дереккөздер</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <section class="sec" id="s1">
+      <div class="sec-label">1</div>
+      <h2>Кіріспе</h2>
+      <p>Бұл практикалық сабақ оқушылардың <strong>құндылықтық ұстанымдарын</strong> және <strong>мінез-құлықтың жетекші мотивтерін</strong> диагностикалауға арналған. Заманауи мұғалім оқушының ішкі дүниесін түсіне отырып, оқу процесін тиімді ұйымдастыра алады.</p>
+      <div class="callout info">
+        <span class="callout-icon">ℹ️</span>
+        <div><strong>Мақсат</strong> Оқушылардың жеке-дара ерекшеліктерін зерттеудің ғылыми негізделген диагностика әдістерімен танысу және іс жүзінде қолдана білу.</div>
+      </div>
+      <ul>
+        <li>Құндылықтар мен мотивация теорияларының негіздерін меңгеру</li>
+        <li>Диагностика құралдарын жасау және қолдану дағдыларын қалыптастыру</li>
+        <li>Алынған мәліметтерді өңдеп, педагогикалық шешімдер қабылдау</li>
+        <li>Оқушыға деген гуманистік ұстанымды дамыту</li>
+      </ul>
+    </section>
+
+    <section class="sec" id="s2">
+      <div class="sec-label">2</div>
+      <h2>Теориялық негіздер</h2>
+      <p>Оқушылардың құндылықтары мен мотивтерін зерттеуде психологияның бірнеше бағыты негіз болады:</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Бағыт</th><th>Өкілі</th><th>Негізгі идея</th></tr></thead>
+          <tbody>
+            <tr><td>Гуманистік психология</td><td>Маслоу, Роджерс</td><td>Адамның табиғи дамуға ұмтылу қабілеті</td></tr>
+            <tr><td>Когнитивті психология</td><td>А. Бандура</td><td>Өзіндік тиімділік (self-efficacy) тұжырымдамасы</td></tr>
+            <tr><td>Іс-әрекет теориясы</td><td>А.Н. Леонтьев</td><td>Мотив іс-әрекеттің нысанымен тікелей байланысты</td></tr>
+            <tr><td>Мәдени-тарихи теория</td><td>Л.С. Выготский</td><td>Жоғары психикалық функциялардың әлеуметтік табиғаты</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout note">
+        <span class="callout-icon">📌</span>
+        <div>Оқушы жасына байланысты мотивациялық профиль өзгереді: бастауыш мектепте — бекітуге деген қажеттілік; орта мектепте — тең жастастар тобына қатыстылық; жоғары сыныпта — кәсіби өзін-өзі анықтау.</div>
+      </div>
+    </section>
+
+    <section class="sec" id="s3">
+      <div class="sec-label">3</div>
+      <h2>Құндылықтық ұстаным</h2>
+      <p><strong>Құндылықтық ұстаным</strong> — адамның белгілі бір объектілерге, идеяларға деген тұрақты қатынасын анықтайтын психологиялық феномен; жеке тұлғаның мінез-құлқын реттейтін ішкі бағдарлар жүйесі.</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Тип</th><th>Анықтамасы</th><th>Мысалдар</th></tr></thead>
+          <tbody>
+            <tr><td>Терминальды</td><td>Өмірдің соңғы мақсаты</td><td>Бақыт, білім, отбасы, бостандық</td></tr>
+            <tr><td>Инструменталды</td><td>Мақсатқа жетудің тәсілі</td><td>Адалдық, еңбекқорлық, жауапкершілік</td></tr>
+            <tr><td>Жалпыадамзаттық</td><td>Барлық мәдениеттерге ортақ</td><td>Өмір, бейбітшілік, теңдік</td></tr>
+            <tr><td>Ұлттық-мәдени</td><td>Халық дәстүрінен туындайды</td><td>Ата-бабаны ардақтау, қонақжайлылық</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout ok">
+        <span class="callout-icon">✅</span>
+        <div><strong>М. Рокич (1973):</strong> Құндылықтар — «өмірдің жетекші принциптері» ретінде адамның мінез-құлқына бағыт беретін тұрақты наным-сенімдер.</div>
+      </div>
+    </section>
+
+    <section class="sec" id="s4">
+      <div class="sec-label">4</div>
+      <h2>Мінез-құлық мотивтері</h2>
+      <p><strong>Мотив</strong> (лат. <em>movere</em> — қозғалту) — адамды белгілі бір іс-әрекетке итермелейтін ішкі психологиялық күш.</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Теория</th><th>Автор</th><th>Негізгі идея</th></tr></thead>
+          <tbody>
+            <tr><td>Қажеттіліктер иерархиясы</td><td>А. Маслоу (1943)</td><td>5 деңгейлі пирамида: физиологиялық → қауіпсіздік → қатыстылық → бағалану → өзін іске асыру</td></tr>
+            <tr><td>Өзіндік детерминация</td><td>Деси & Райан (1985)</td><td>Ішкі мотивация (қызығушылық) vs. сыртқы мотивация (марапат)</td></tr>
+            <tr><td>Жетістікке ұмтылу</td><td>Д. Макклелланд (1961)</td><td>3 жетекші мотив: жетістік, билік, қатыстылық</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec" id="s5">
+      <div class="sec-label">5</div>
+      <h2>Диагностика әдістері</h2>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Әдіс</th><th>Мақсаты</th><th>Артықшылығы</th><th>Шектеулері</th></tr></thead>
+          <tbody>
+            <tr><td>Сауалнама</td><td>Жаппай мәлімет жинау</td><td>Жылдам, салыстырмалы</td><td>Жалған жауаптар мүмкін</td></tr>
+            <tr><td>Бақылау</td><td>Мінез-құлықты тіркеу</td><td>Объективті, табиғи жағдай</td><td>Уақытты қажет етеді</td></tr>
+            <tr><td>Интервью</td><td>Тереңдетілген зерттеу</td><td>Нюанстарды ашады</td><td>Талдауы күрделі</td></tr>
+            <tr><td>Психологиялық тест</td><td>Стандартталған өлшеу</td><td>Сенімді, нормаланған</td><td>Мамандануды қажет етеді</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Психологиялық тесттер</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Тест</th><th>Автор</th><th>Өлшенетіні</th><th>Жасы</th></tr></thead>
+          <tbody>
+            <tr><td>Рокич Шкаласы (RVS)</td><td>М. Рокич</td><td>Терминальды / инструменталды құндылықтар</td><td>14+</td></tr>
+            <tr><td>Шварц Сауалнамасы (SVS)</td><td>Ш. Шварц</td><td>10 мотивациялық тип</td><td>15+</td></tr>
+            <tr><td>Оқу мотивациясы</td><td>Т.Д. Дубовицкая</td><td>Ішкі / сыртқы оқу мотивациясы</td><td>12–18</td></tr>
+            <tr><td>Мектептік мотивация</td><td>Н.Г. Лусканова</td><td>Мектепке деген қарым-қатынас</td><td>7–12</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec" id="s6">
+      <div class="sec-label">6</div>
+      <h2>Сауалнама үлгісі</h2>
+      <p>Төменде <strong>5 балдық шкала</strong> бойынша толтырылатын үлгі сұрақтар берілген (1 — мүлдем маңызды емес, 5 — өте маңызды).</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Сұрақ</th><th>Сала</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Мен мектепте жақсы оқу маңызды деп есептеймін</td><td>Оқу мотивациясы</td></tr>
+            <tr><td>2</td><td>Менің достарымның пікірі маған өте маңызды</td><td>Қатыстылық</td></tr>
+            <tr><td>3</td><td>Мен болашақта жақсы мамандық алғым келеді</td><td>Болашаққа бағдар</td></tr>
+            <tr><td>4</td><td>Отбасым менің ең маңызды құндылығым</td><td>Отбасылық құндылық</td></tr>
+            <tr><td>5</td><td>Қиын тапсырмаларды шешу маған ұнайды</td><td>Танымдық мотивация</td></tr>
+            <tr><td>6</td><td>Мен сынып ішінде лидер болғым келеді</td><td>Билік мотиві</td></tr>
+            <tr><td>7</td><td>Спорт пен дене шынықтыру маған маңызды</td><td>Денсаулық</td></tr>
+            <tr><td>8</td><td>Менің пікірімді тыңдасын деп қалаймын</td><td>Таным мотиві</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Интервью сұрақтары (үлгі)</h3>
+      <div class="qb"><div class="qn">Сұрақ 1</div>Сен өмірде ең маңызды деп нені санайсың? Неге?</div>
+      <div class="qb"><div class="qn">Сұрақ 2</div>Сабаққа неліктен барасың — нені сезінгенің үшін?</div>
+      <div class="qb"><div class="qn">Сұрақ 3</div>Болашақта өзіңді қандай адам болғанын армандайсың?</div>
+    </section>
+
+    <section class="sec" id="s7">
+      <div class="sec-label">7</div>
+      <h2>Практикалық бөлім</h2>
+      <p>Диагностиканы өткізудің қадамдық тәртібі:</p>
+      <div class="steps">
+        <div class="step">
+          <div class="sn">1</div>
+          <div class="step-b"><h4>Дайындық</h4><p>Зерттеу мақсатын анықтау, сынып таңдау, ата-аналар мен әкімшіліктің рұқсатын алу, диагностика құралдарын бейімдеу.</p></div>
+        </div>
+        <div class="step">
+          <div class="sn">2</div>
+          <div class="step-b"><h4>Кіріспе (5 мин)</h4><p>Мақсатты түсіндіру, анонимдік кепілдігін беру, сенімді орта қалыптастыру.</p></div>
+        </div>
+        <div class="step">
+          <div class="sn">3</div>
+          <div class="step-b"><h4>Диагностика (25–30 мин)</h4><p>Сауалнаманы таратып нұсқаулықтарды беру, уақытты бақылау.</p></div>
+        </div>
+        <div class="step">
+          <div class="sn">4</div>
+          <div class="step-b"><h4>Өңдеу</h4><p>Жауаптарды кестеге енгізу, статистикалық өңдеу, мотивациялық профиль жасау.</p></div>
+        </div>
+        <div class="step">
+          <div class="sn">5</div>
+          <div class="step-b"><h4>Есеп жазу</h4><p>Теориялық талдау, педагогикалық ұсыныстар дайындау, сынып жетекшісіне жіберу.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="s8">
+      <div class="sec-label">8</div>
+      <h2>Нәтижелерді талдау</h2>
+      <p>Диагностика нәтижелері <strong>сандық</strong> (статистика), <strong>сапалық</strong> (мазмұн) және <strong>жеке-топтық</strong> (профиль салыстыру) деңгейлерде талданады.</p>
+      <div class="cg">
+        <div class="cc"><h4>Жетекші мотивтер үлесі</h4><canvas id="chartPie"></canvas></div>
+        <div class="cc"><h4>Мотивация типтері (%)</h4><canvas id="chartBar"></canvas></div>
+        <div class="cc"><h4>Құндылықтар рейтингі</h4><canvas id="chartRadar"></canvas></div>
+        <div class="cc"><h4>Мотивация динамикасы (7–9 сынып)</h4><canvas id="chartLine"></canvas></div>
+      </div>
+      <h3>Интерпретация шкаласы</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Балл</th><th>Деңгей</th><th>Педагогикалық ұсыныс</th></tr></thead>
+          <tbody>
+            <tr><td>4.5–5.0</td><td><span class="bx bx-g">Өте жоғары</span></td><td>Дербес жобаларға тарту</td></tr>
+            <tr><td>3.5–4.4</td><td><span class="bx bx-b">Жоғары</span></td><td>Жетекші рол беру</td></tr>
+            <tr><td>2.5–3.4</td><td><span class="bx bx-y">Орташа</span></td><td>Іс-шаралар арқылы мотивацияны арттыру</td></tr>
+            <tr><td>1.0–2.4</td><td><span class="bx" style="background:#fde8e8;color:#7a1a1a">Төмен</span></td><td>Жеке кеңес, психолог консультациясы</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec" id="s9">
+      <div class="sec-label">9</div>
+      <h2>Қорытынды</h2>
+      <ol>
+        <li>Оқушының <strong>мотивациялық профилін</strong> білу — тиімді педагогикалық стратегия жасаудың алғышарты.</li>
+        <li>Диагностика — <strong>жүйелі процесс</strong>; оқушы дамып, мотивтері де өзгереді.</li>
+        <li><strong>Кешенді әдістер</strong> жеке бір әдіске қарағанда сенімдірек нәтиже береді.</li>
+        <li>Нәтижелерді <strong>этикалық принциптерді</strong> сақтап пайдалану міндетті.</li>
+        <li>Диагностика нәтижесі — оқушыны <strong>қолдауға</strong> арналған, жапсырмалауға емес.</li>
+      </ol>
+      <div class="callout ok" style="margin-top:16px;">
+        <span class="callout-icon">🌟</span>
+        <div><strong>Жалпы қорытынды:</strong> Оқушылардың құндылықтары мен мотивтерін диагностикалай білу — заманауи педагогтің маңызды кәсіби біліктілігі. Бұл процесс баланы тұтас тұлға ретінде тануға мүмкіндік береді.</div>
+      </div>
+    </section>
+
+    <section class="sec" id="src">
+      <div class="sec-label">Дереккөздер</div>
+      <h2>📖 Ғылыми дереккөздер</h2>
+      <ul class="src-list">
+        <li><span class="sn2">[1]</span><div>Rokeach, M. (1973). <em>The Nature of Human Values</em>. Free Press. <a href="https://psycnet.apa.org/record/1974-21866-000" target="_blank">[APA]</a></div></li>
+        <li><span class="sn2">[2]</span><div>Schwartz, S.H. (1992). Universals in the content and structure of values. <em>Advances in Experimental Social Psychology</em>, 25, 1–65. <a href="https://doi.org/10.1016/S0065-2601(08)60281-6" target="_blank">[DOI]</a></div></li>
+        <li><span class="sn2">[3]</span><div>Deci, E.L., & Ryan, R.M. (1985). <em>Intrinsic Motivation and Self-Determination in Human Behavior</em>. Plenum Press. <a href="https://selfdeterminationtheory.org/books/" target="_blank">[SDT.org]</a></div></li>
+        <li><span class="sn2">[4]</span><div>Maslow, A.H. (1943). A theory of human motivation. <em>Psychological Review</em>, 50(4), 370–396. <a href="https://psycnet.apa.org/record/1943-03751-001" target="_blank">[APA]</a></div></li>
+        <li><span class="sn2">[5]</span><div>Леонтьев, А.Н. (1975). <em>Деятельность. Сознание. Личность</em>. Политиздат.</div></li>
+        <li><span class="sn2">[6]</span><div>Реан, А.А. (2001). <em>Психология и педагогика</em>. СПб: Питер. <a href="https://www.elibrary.ru/item.asp?id=18823019" target="_blank">[eLibrary]</a></div></li>
+        <li><span class="sn2">[7]</span><div>Дубовицкая, Т.Д. (2004). К проблеме диагностики учебной мотивации. <em>Вопросы психологии</em>, №1, 73–78.</div></li>
+        <li><span class="sn2">[8]</span><div>Выготский, Л.С. (1984). <em>Собрание сочинений. Том 4</em>. Педагогика, Москва.</div></li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div>Практикалық сабақ №9 · Педагогикалық психология</div>
+  <div>Оқушылардың құндылықтық ұстанымдар диагностикасы · Мінез-құлықтың жетекші мотивтерін анықтау</div>
+</footer>
+
+<script>
+Chart.defaults.font.family = "'Source Serif 4', Georgia, serif";
+Chart.defaults.color = '#4a4238';
+
+new Chart(document.getElementById('chartPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Жетістік','Қатыстылық','Танымдық','Болашақ','Мадақтау'],
+    datasets: [{ data: [28,22,18,20,12], backgroundColor: ['#2e5c8a','#4a8fc4','#b8860b','#1a5c3a','#8b2020'], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+});
+
+new Chart(document.getElementById('chartBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Ішкі','Аралас','Сыртқы'],
+    datasets: [{ data: [38,35,27], backgroundColor: ['#2e5c8a','#4a8fc4','#b8860b'], borderRadius: 5, borderWidth: 0 }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, max: 50, ticks: { callback: v => v+'%' }, grid: { color: '#e8e3d5' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Отбасы','Білім','Достық','Денсаулық','Бостандық','Мансап'],
+    datasets: [{ data: [4.7,4.2,4.5,4.0,3.8,3.5], backgroundColor: 'rgba(46,92,138,0.14)', borderColor: '#2e5c8a', borderWidth: 2, pointBackgroundColor: '#2e5c8a', pointRadius: 3 }]
+  },
+  options: {
+    responsive: true,
+    scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, font: { size: 9 } }, grid: { color: '#e8e3d5' }, pointLabels: { font: { size: 10 } } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+new Chart(document.getElementById('chartLine'), {
+  type: 'line',
+  data: {
+    labels: ['7 сынып','8 сынып','9 сынып'],
+    datasets: [
+      { label: 'Ішкі', data: [62,58,55], borderColor: '#2e5c8a', backgroundColor: 'rgba(46,92,138,0.07)', tension: 0.4, pointRadius: 4, fill: true },
+      { label: 'Сыртқы', data: [38,42,45], borderColor: '#b8860b', backgroundColor: 'rgba(184,134,11,0.07)', tension: 0.4, pointRadius: 4, fill: true }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+    scales: {
+      y: { min: 30, max: 70, ticks: { callback: v => v+'%' }, grid: { color: '#e8e3d5' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
